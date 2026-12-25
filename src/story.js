@@ -34,7 +34,7 @@ const S = (n, x = 0, z = 0) => spot(n, x, z), ch = (...l) => l;
 export const MISSIONS = [
   { id: 'register', t: ['Out of register', 'Fuera de registro'], b: ['Learn to move and stop the first Blanks', 'Aprende a moverte y frena a los primeros Blancos'], at: ['shop', 0, -4], steps: [
     async (s, G) => { G.place(S('shop', 0, -4), 0.4); G.snd.music('calm'); G.setStyle(0, true); await s.ui.comic([
-      { w: 7, st: 0, at: S('shop', 0, -6), cam: [0.5, 0.2, 9, 1.6, 48], ch: [], cap: ['Puerto Tinta. Every wall, sign and newspaper in this city came out of one small print shop.', 'Puerto Tinta. Cada muro, letrero y periódico de esta ciudad salió de una imprenta pequeña.'] },
+      { w: 7, st: 0, at: S('clock', 0, 1), cam: [0.28, -0.12, 9, 5.4, 58], ch: [], cap: ['Puerto Tinta. Every wall, sign and newspaper in this city came out of one small print shop.', 'Puerto Tinta. Cada muro, letrero y periódico de esta ciudad salió de una imprenta pequeña.'] },
       { w: 5, st: 1, at: S('shop', 0, -4), cam: [2.7, 0.05, 3.2, 1.5, 40], ch: [['carmen', 0, 0, 0.2, 'stand', { v1: 0.45, col: '#e0357f' }]], say: ['carmen', 'Nico! The big press is jammed again.', '¡Nico! La prensa grande se atascó otra vez.'] },
       { w: 4, st: 3, at: S('shop', 0, -4), cam: [3.3, 0.1, 3.4, 1.4, 44], ch: [['hero', 0, 0, 0.2, 'hurt']], cap: ['I reached in. It did not stop.', 'Metí la mano. No se detuvo.'] },
       { w: 8, st: 0, at: S('shop', 0, -4), cam: [2.75, -0.05, 3.6, 1.5, 42], ch: [['hero', 0, 0, 0, 'power']], cap: ['It printed me three times, a hair out of line. I should be dead. I am just... misprinted.', 'Me imprimió tres veces, corrido un pelo. Debería estar muerto. Solo quedé... mal impreso.'] }]); },

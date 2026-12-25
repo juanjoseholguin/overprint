@@ -26,3 +26,7 @@ h1{font:400 clamp(58px,12.5vw,190px)/.82 var(--d);letter-spacing:-.03em}h1 span{
 .calm *{animation:none!important}
 
 #credits h1{margin-bottom:.42em}
+.touch #pw{display:none}.touch #goal{top:122px}
+@media(max-width:760px) and (orientation:portrait){#menu nav{margin-top:auto}#menu{padding-bottom:78px}#menu .sub{margin-bottom:0}#menu p{margin:18px 0}}
+@media(max-height:520px){.touch #goal{top:112px}.touch #combo{left:20px;right:auto;top:52%;text-align:left}}
+@media(max-width:760px) and (orientation:portrait){#menu{background:linear-gradient(rgba(18,10,43,.55),transparent 40%,transparent 62%,rgba(18,10,43,.88))}}
