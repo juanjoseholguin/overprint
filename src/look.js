@@ -5,7 +5,7 @@ const SKY = `vec3 sky(vec2 p){float h=clamp(p.y,-.2,1.);vec3 c=mix(vec3(1.,.48,.
 export class Look {
   constructor(r) {
     this.r = r; this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(58, 1, 0.1, 420); this.U = { sun: { value: new T.Vector3(-0.5, 0.62, -0.6).normalize() }, time: { value: 0 }, hero: { value: new T.Vector3() }, blank: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, 0, 0)) } };
-    const o = { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter };
+    const o = { type: T.UnsignedByteType, minFilter: T.NearestFilter, magFilter: T.NearestFilter };
     this.g = new T.WebGLRenderTarget(4, 4, { count: 2, ...o, depthTexture: new T.DepthTexture(4, 4, T.UnsignedIntType) }); this.b = [0, 1].map(() => new T.WebGLRenderTarget(4, 4, { depthBuffer: false }));
     const fs = (fragmentShader, uniforms) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false }); const V = (v) => ({ value: v });
     this.blur = fs(`in vec2 u;uniform sampler2D t;uniform vec2 d;uniform float first;out vec4 o;void main(){vec3 s=vec3(0.);for(int i=-4;i<=4;i++){vec4 c=texture(t,u+d*float(i));s+=(first>.5?c.rgb*step(.5,c.a):c.rgb)*exp(-float(i*i)/8.);}o=vec4(s/5.,1.);}`, { t: V(null), d: V(new T.Vector2()), first: V(1) });
@@ -23,7 +23,7 @@ vec3 print(vec2 p,vec2 f){float d;float e=edge(p,1.1,d);float far01=smoothstep(1
  float hat=step(.72,fract((f.x+f.y)/(4.4*dpr)))*step(L,.13)*smoothstep(60.,20.,d);c=mix(c,vec3(.05,.03,.2),hat*.6);c=mix(c,al*1.12,smoothstep(.2,.8,A.a));
  vec3 S=sky(vec2(0.,pitch+(p.y-.5)*1.05));float sk=step(far*.96,d);vec2 mo=vec2((p.x-.5)*asp+sin(yaw)*1.7+.42,p.y-.76+pitch);if(sk>.5){c=S;float hd=dots(f,11.*dpr,.4);c+=vec3(.16,.05,.12)*step(hd,.75-p.y*.75+pitch);float m=length(mo);if(cos(yaw)>-.1){c=mix(c,vec3(1.,.93,.7),step(m,.115));c=mix(c,vec3(1.,.74,.42),step(m,.115)*step(hd,.9-(mo.x+.115)*5.));}
  }else{float fg=smoothstep(35.,190.,d);c=mix(c,S*.9+.05,fg*.86);}
- return mix(c,vec3(.045,.02,.16),e*(1.-sk));}
+ return mix(c,vec3(.045,.02,.16),e*(1.-sk)*step(A.a,.88));}
 vec3 pencil(vec2 p,vec2 f){vec2 w=(vec2(N(f*.05/dpr+tick),N(f*.05/dpr+9.+tick))-.5)*px*3.5;float d,d2;float e=max(edge(p+w,1.,d),edge(p-w*1.6+px*1.5,1.,d2)*.6);vec4 A=texture(a,p),B=texture(b,p);float sk=step(far*.96,d);float l=dot(A.rgb,vec3(.3,.59,.11));float t=mix(clamp(B.z*.8+l*.35,0.,1.),1.,sk);t=mix(t,1.,smoothstep(50.,190.,d)*.75);vec2 h=f/dpr+w/px;float g=N(f*.7/dpr);
  float q=0.;q=max(q,step(t,.74)*smoothstep(.55,.8,sin((h.x+h.y)*.95)*.5+.5));q=max(q,step(t,.46)*smoothstep(.5,.8,sin((h.x-h.y*1.2)*.95)*.5+.5));q=max(q,step(t,.24)*smoothstep(.4,.7,sin((h.x*.2+h.y)*1.25)*.5+.5));vec3 pa=vec3(.955,.935,.88)-N(f*.35/dpr)*.05;vec3 c=mix(pa,vec3(.2,.19,.25),q*(.35+.5*g));c=mix(c,pa*mix(vec3(1.),A.rgb*1.15,.85),step(.9,B.w)*.6);return mix(c,vec3(.12,.11,.17),e*(.6+.4*g)*(1.-sk));}
 vec3 poster(vec2 p,vec2 f){float d;vec2 q=(floor(f/(2.*dpr))+.5)*2.*dpr/vw;edge(q,1.,d);vec4 A=texture(a,q),B=texture(b,q);float l=dot(A.rgb,vec3(.3,.5,.2)),t=B.z*.65+l*.45;vec3 c=t>.62?vec3(1.,.85,.16):t>.36?vec3(1.,.27,.34):t>.17?vec3(.1,.35,.95):vec3(.07,.05,.24);if(d>far*.96){float r=length(vec2((p.x-.5)*asp,p.y-.34+pitch));c=step(.5,fract(r*7.-time*.12))>.5?vec3(1.,.93,.78):vec3(1.,.78,.45);}else c=mix(c,vec3(1.,.6,.5),step(75.,d)*.45);if(B.w>.9)c=t>.4?vec3(1.):t>.16?vec3(0.,.8,.95):vec3(.07,.05,.24);return mix(c,vec3(1.),step(.5,A.a)*.6);}
@@ -39,10 +39,16 @@ void main(){vec2 p=u;float ti=floor(time*12.);float gs=0.;if(glitch>.001){float 
       { a: V(null), b: V(null), z: V(null), gl: V(null), px: V(new T.Vector2()), vw: V(new T.Vector2()), near: V(0.1), far: V(420), time: V(0), tick: V(0), glitch: V(0), style: V(0), prev: V(0), wipe: V(1), hit: V(0), asp: V(1), pitch: V(0), yaw: V(0), dpr: V(1), hitP: V(new T.Vector2(0.5, 0.5)) });
     this.q = new T.Mesh(new T.PlaneGeometry(2, 2), this.fx); this.q.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.q); this.qc = new T.Camera(); r.autoClear = false; this.scale = 1;
   }
+  // primero solo la profundidad de la ciudad: así cada píxel se pinta una vez
+  draw() { const r = this.r; r.setRenderTarget(this.g); r.setClearColor(0, 0); r.clear(); if (this.pre && !this.noPre) r.render(this.pre, this.cam); r.render(this.scene, this.cam); }
+  prepass(meshes) { const m = new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: `void main(){vec4 q=modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*(viewMatrix*q);}`, fragmentShader: `layout(location=0) out vec4 A;layout(location=1) out vec4 B;void main(){A=B=vec4(0.);}`, colorWrite: false }); this.pre = new T.Scene(); for (const c of meshes) { const g = new T.BufferGeometry(); g.setAttribute('position', c.geometry.attributes.position); g.boundingSphere = c.geometry.boundingSphere; this.pre.add(new T.Mesh(g, m)); } }
+  async warm() {
+    const r = this.r, jobs = []; r.setRenderTarget(this.g); jobs.push(r.compileAsync(this.scene, this.cam)); for (const m of [this.blur, this.fx]) { this.q.material = m; r.setRenderTarget(m === this.fx ? null : this.b[0]); jobs.push(r.compileAsync(this.qs, this.qc)); } r.setRenderTarget(null); await Promise.all(jobs);
+  }
   // tinte: silueta de una sola tinta para los rastros del héroe
   mat(id, { map, tint, em = 0, alpha, decal } = {}) {
     return new T.ShaderMaterial({ glslVersion: T.GLSL3, side: map ? T.DoubleSide : T.FrontSide, defines: { ...(map && { MAP: 1 }), ...(decal && { DECAL: 1 }), ...(tint && { TINT: 1 }) }, uniforms: { ...this.U, id: { value: id }, map: { value: map || null }, tint: { value: new T.Color(tint || '#fff') }, al: { value: alpha ?? 1 }, emi: { value: em }, flash: { value: 0 } },
-      vertexShader: `in vec3 color;in vec2 em;out vec3 c,n,w,wn,v;out vec2 e,t;void main(){c=color;e=em;t=uv;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;wn=mat3(modelMatrix)*normal;n=normalMatrix*normal;vec4 vv=viewMatrix*q;v=vv.xyz;gl_Position=projectionMatrix*vv;}`,
+      vertexShader: `in vec3 color;in vec2 em;out vec3 c,n,w,wn,v;out vec2 e,t;void main(){c=color;e=em;t=uv;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;wn=mat3(modelMatrix)*normal;n=normalMatrix*normal;vec4 vv=viewMatrix*q;v=vv.xyz;gl_Position=projectionMatrix*(viewMatrix*q);}`,
       fragmentShader: `layout(location=0) out vec4 A;layout(location=1) out vec4 B;in vec3 c,n,w,wn,v;in vec2 e,t;uniform vec3 sun,tint,hero;uniform vec4 blank[6];uniform float id,time,al,emi,flash;uniform sampler2D map;
 float H(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float N2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}
@@ -86,7 +92,7 @@ k=mix(k,vec3(1.),flash);A=vec4(k,max(em,flash));B=vec4(V.xy*.5+.5,clamp(l,0.,1.)
   style(n) { const u = this.fx.uniforms; if (u.style.value === n) return; u.prev.value = u.style.value; u.style.value = n; u.wipe.value = 0; u.glitch.value = Math.max(u.glitch.value, 0.7); }
   render(t, dt) {
     const u = this.fx.uniforms, r = this.r, d = new T.Vector3(); u.time.value = t; u.tick.value = Math.floor(t * 8) % 7; u.wipe.value = Math.min(1, u.wipe.value + dt * 2.6); u.glitch.value *= Math.exp(-dt * 5); u.hit.value *= Math.exp(-dt * 8); this.cam.getWorldDirection(d); u.pitch.value = d.y * 0.95; u.yaw.value = Math.atan2(d.x, d.z);
-    r.setRenderTarget(this.g); r.setClearColor(0, 0); r.clear(); r.render(this.scene, this.cam);
+    this.draw();
     if (u.style.value < 0.5 || u.wipe.value < 1) { const b = this.blur.uniforms; this.q.material = this.blur; [[this.g.textures[0], 1, 1, 0], [this.b[0].texture, 0, 0, 1]].forEach(([tx, f, x, y], i) => { b.t.value = tx; b.first.value = f; b.d.value.set(x * 1.6 / this.b[0].width, y * 1.6 / this.b[0].height); r.setRenderTarget(this.b[i]); r.render(this.qs, this.qc); }); }
     this.q.material = this.fx; u.a.value = this.g.textures[0]; u.b.value = this.g.textures[1]; u.z.value = this.g.depthTexture; u.gl.value = this.b[1].texture; r.setRenderTarget(null); r.render(this.qs, this.qc);
   }

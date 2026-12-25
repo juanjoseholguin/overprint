@@ -1,7 +1,7 @@
 // Personajes: malla con huesos, traje dibujado en el shader y capa con física de tela.
 import * as T from 'three';
 export const BONES = ['hips', 'spine', 'chest', 'neck', 'head', 'sL', 'eL', 'hL', 'sR', 'eR', 'hR', 'tL', 'kL', 'fL', 'tR', 'kR', 'fR'], PAR = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15];
-const KIND = { hero: 0, blank: 1, carton: 2, tachon: 3, moire: 4, guillotina: 5, editor: 6, civil: 7 }, G = {};
+const KIND = { hero: 0, blank: 1, carton: 2, tachon: 3, moire: 4, guillotina: 5, editor: 6, civil: 7, carmen: 7, lia: 7 }, G = {};
 export async function load(name) {
   if (G[name]) return G[name]; const rs = await fetch(`/m/${name}.gz.bin`), b = await new Response(rs.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let o = 4 + n; const take = (C, k) => { const a = new C(b, o, k); o += Math.ceil(a.byteLength / 4) * 4; return a; };
   const g = new T.BufferGeometry(), p = take(Int16Array, h.n * 3), nn = take(Int8Array, h.n * 3), w = take(Uint8Array, h.n * 2), bi = take(Uint8Array, h.n * 2), t = take(Uint8Array, h.n * 4), ix = take(h.n > 65535 ? Uint32Array : Uint16Array, h.i);
@@ -54,12 +54,23 @@ if(p.x<-.95){float gr=N(vec2(p.y*160.,p.x*5.));m=mix(vec3(.72,.76,.86),vec3(.95,
 // el editor: blanco perfecto, manos rojas, correcciones en el abrigo
 `float ax=abs(p.x),we=sin((p.x+p.y)*750.);k=vec3(.97,.96,.95);hh+=we*.0001;float fo=N(vec2(atan(p.x,p.z)*3.,p.y*2.));vec3 c=vec3(.97,.965,.955)*(.9+.12*fo);c=mix(c,vec3(.75,.76,.82),ln(fract(p.y*17.)-.5,.03)*.7*step(p.y,1.3));vec2 g=vec2(atan(p.x,p.z)*.3,p.y);float r=step(.72,H(floor(g*vec2(7.,17.))))*ln(fract(g.y*17.)-.5+.14*sin(g.x*150.),.13)*step(p.y,1.25);c=mix(c,vec3(.93,.07,.16),r);c=mix(c,vec3(.93,.07,.16),step(p.y,.42)*step(.5-.9*(.42-p.y)*2.4,N(vec2(p.x*30.+p.z*20.,p.y*9.))));k=mix(k,c,T.y);if(ax>.68)k=vec3(.93,.05,.14);k=mix(k,vec3(.93,.05,.14),T.x);if(p.y>1.75&&T.y<.4){k=vec3(1.);em=max(em,.18);}if(p.y<.2&&T.y<.4)k=vec3(.93,.05,.14);if(p.y>1.96&&p.z>0.){float y=p.y-2.054;float li=step(ax,.088)*smoothstep(.0075,.005,abs(y+.004*sin(p.x*60.+tk*3.)));float dr=step(abs(p.x-.052),.0035)*step(y,0.)*step(-.07,y);k=mix(k,vec3(.95,.04,.14),max(li,dr));em=max(em,li);}`,
 // vecinos
-`float ax=abs(p.x),n=N(p.xy*80.);k=mix(vec3(.5,.3,.2),vec3(.93,.7,.54),v1);vec3 c=tint;float st=step(.5,fract(p.y*14.));c=mix(c,c*.6+.25,st*step(.5,v2));k=mix(k,c*(.88+.18*n),T.x);if(p.y<.92&&T.x<.5&&ax<.35)k=mix(vec3(.15,.17,.4),vec3(.35,.2,.3),v2)*(.85+.2*n);if(p.y<.12)k=vec3(.92);k=mix(k,mix(vec3(.09,.05,.12),vec3(.5,.22,.08),step(.6,fract(v1*7.))),T.y);if(p.y>1.5&&p.z>.05&&T.y<.4){vec2 e=vec2(ax-.034,p.y-1.655);k=mix(k,vec3(.05,.02,.1),smoothstep(.0115,.0085,length(e*vec2(1.,.75))));k=mix(k,vec3(.6,.12,.2),ln(p.y-1.6,.004)*step(ax,.018));}if(T.w>.5)k=vec3(.95,.93,.88);`];
+`float ax=abs(p.x),n=N(p.xy*80.),n3=N(p.xy*9.+p.z*7.);vec3 sk=mix(vec3(.47,.27,.18),vec3(.96,.72,.56),v1);k=sk*(.95+.08*n);if(p.y>1.5&&p.z>0.){k=mix(k,sk*vec3(1.12,.62,.6),smoothstep(.03,.0,length(vec2(ax-.05,p.y-1.63)))*.55);}
+float fold=sin(p.y*38.+n3*9.+p.x*14.);bool arm=ax<.585,tr=p.y<1.42;
+vec3 c=tint;if(WHO==0){c=mix(c,vec3(1.,.95,.85),step(.62,fract(p.y*9.))*step(.5,v2)*step(ax,.3));}else if(WHO==1){vec2 d=fract(vec2(atan(p.x,p.z)*4.,p.y*22.))-.5;c=mix(c,vec3(1.,.93,.8),smoothstep(.2,.15,length(d)));}
+if(tr&&arm&&p.y>.93){k=(WHO==2?vec3(1.,.83,.15):c);hh+=fold*.0008;}if(p.y<.95&&ax<.36){k=WHO==1?vec3(.2,.16,.42):WHO==2?vec3(.13,.1,.28):mix(vec3(.16,.2,.46),vec3(.36,.22,.36),v2);k*=.9+.2*N(p.xy*vec2(120.,14.));hh+=fold*.0008;}
+k=mix(k,c*(.93+.12*n),T.x);hh+=fold*.0007*T.x+n*.0006*T.x;
+vec3 h=WHO==1?mix(vec3(.62,.6,.7),vec3(.93,.92,.97),step(.45,N(vec2(p.x*70.,p.y*9.+p.z*22.)))):WHO==2?mix(vec3(.08,.04,.17),vec3(1.,.13,.46),smoothstep(1.62,1.52,p.y+.02*N(vec2(p.x*80.,1.)))):mix(vec3(.1,.05,.13),vec3(.55,.24,.08),step(.6,fract(v1*7.)));h*=.85+.3*N(vec2(p.x*130.+p.z*60.,p.y*12.));k=mix(k,h,T.y);sp0=mix(sp0,.45,T.y);
+if(WHO==1){vec3 a=vec3(1.,.95,.86);float s1=N(p.xy*13.),s2=N(p.xy*13.+9.),s3=N(p.xy*12.+31.);a=mix(a,vec3(0.,.7,.92),smoothstep(.7,.73,s1));a=mix(a,vec3(1.,.13,.46),smoothstep(.7,.73,s2));a=mix(a,vec3(1.,.78,.05),smoothstep(.72,.75,s3));k=mix(k,a,T.z);if(p.y>1.7)k=mix(k,vec3(1.,.25,.2),T.z);}else k=mix(k,WHO==2?vec3(.32,.14,.12)*(.8+.4*n):vec3(1.,.96,.9),T.z);
+if(p.y<.12)k=mix(WHO==1?vec3(.5,.1,.25):WHO==2?vec3(1.,.25,.3):vec3(.95),vec3(1.,.97,.9),T.z);
+if(T.w>.5){k=WHO==1?vec3(.1,.05,.16):vec3(0.,.8,1.);if(WHO==2&&p.y>1.){float r=length(p.yz-vec2(1.51,.03));em=.5*step(r,.016);}sp0=.6;}
+if(p.y>1.5&&p.z>.045&&T.y<.5&&T.w<.5){vec2 e=vec2(ax-.039,p.y-1.678);float w=length(e*vec2(1.,1.35));k=mix(k,vec3(1.),smoothstep(.0215,.0195,w));vec2 q=vec2(p.x-(p.x>0.?.037:-.037),p.y-1.677);k=mix(k,WHO==2?vec3(.05,.3,.35):vec3(.2,.09,.06),smoothstep(.0135,.0115,length(q))*step(w,.021));k=mix(k,vec3(.02,.01,.05),smoothstep(.008,.006,length(q)));k=mix(k,vec3(1.),smoothstep(.004,.003,length(q-vec2(.004,.005))));k=mix(k,vec3(.07,.02,.09),ln(e.y-.0135+e.x*e.x*16.,.0035)*step(abs(e.x),.023));float bw=e.y-.036+abs(e.x+.004)*.28;k=mix(k,h*.7,ln(bw,.0062)*step(abs(e.x),.024));
+float mo=p.y-1.6-p.x*p.x*9.;k=mix(k,WHO==0?vec3(.45,.1,.12):vec3(.86,.1,.28),ln(mo+.003,.006)*step(ax,.027));k=mix(k,vec3(.2,.02,.08),ln(mo,.0028)*step(ax,.03));}`];
 export const PAL = { hero: 0.95 };
 export function charMat(L, name, id = 0.6) {
   return new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...L.U, B: { value: BONES.map(() => new T.Matrix4()) }, id: { value: id }, flash: { value: 0 }, warn: { value: 0 }, fade: { value: 0 }, ghost: { value: 0 }, tint: { value: new T.Color('#ff7a2e') }, v1: { value: 0.5 }, v2: { value: 0.5 }, tk: { value: 0 } },
     vertexShader: `in vec2 sw;in vec2 si;in vec4 tg;uniform mat4 B[17];out vec3 p,wn,vn,vp,No;out vec4 T;void main(){p=position;T=tg;No=normal;mat4 m=B[int(si.x+.5)]*sw.x+B[int(si.y+.5)]*sw.y;vec4 w=m*vec4(position,1.);wn=mat3(m)*normal;vec4 v=viewMatrix*w;vp=v.xyz;vn=mat3(viewMatrix)*wn;gl_Position=projectionMatrix*v;}`,
     fragmentShader: `layout(location=0) out vec4 A;layout(location=1) out vec4 BB;in vec3 p,wn,vn,vp,No;in vec4 T;uniform vec3 sun,tint;uniform float id,flash,warn,fade,ghost,v1,v2,time,tk;${NOISE}
+#define WHO ${name === 'carmen' ? 1 : name === 'lia' ? 2 : 0}
 void main(){vec3 k=vec3(1.);float em=0.,hh=0.,sp0=.12,ti=time;if(fade>0.&&N(p.xy*26.+p.z*19.)<fade*1.1)discard;
 if(ghost>0.){if(H(floor(gl_FragCoord.xy/3.))>ghost)discard;A=vec4(tint,.9);BB=vec4(normalize(vn).xy*.5+.5,.8,.5);return;}
 {${SKIN[KIND[name]]}}

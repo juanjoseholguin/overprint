@@ -43,6 +43,6 @@ export function city(L) {
   const PI = Math.PI, at = (n, dx, dy, dz) => { const p = spot(n, dx, dz); return [p.x, p.y + dy, p.z]; };
   const sg = (t, n, dx, dy, dz, w, h, bg, fg, ry, sub, post) => { const p = at(n, dx, dy, dz); chunk(p[0], p[2]); sign(t, ...p, w, h, bg, fg, ry, sub, post); };
   sg('VERA PRINT SHOP', 'shop', 0, 5.2, 14.6, 15, 4, '#ffd21f', '#120a2b', PI, 'printing since 1974', 3); sg('PUERTO TINTA', 'clock', 0, 7, 10, 24, 7, '#ff2a7f', '#ffffff', PI, 'the city that never dries', 3.4); sg('TEATRO ESPEJO', 'theatre', 0, 6, 14.6, 20, 5.4, '#3a0a78', '#5dffc0', PI, 'tonight: Moiré', 3); sg('NOCTURNO', 'press', 0, 6, 14.6, 20, 5.4, '#00c8f0', '#120a2b', PI, 'the last honest newspaper', 3); sg('PAPER MILL', 'mill', 0, 5.5, 14.6, 17, 5, '#e0202f', '#fff', PI, null, 3); sg('RADIO MAREA 98.1', 'radio', 0, 5, 14.6, 16, 4.4, '#ff7a2e', '#fff', PI, null, 2.6); sg('LIBRARY', 'library', 0, 4.6, 14.6, 13, 3.6, '#fff4e0', '#2c1a86', PI, null, 2.6); sg('FRESH BREAD', 'bakery', 0, 4.4, 14.6, 12, 3.4, '#ff7a2e', '#fff', PI, null, 2.4); sg('MARKET', 'market', 0, 4.4, 14.6, 12, 3.4, '#39c98a', '#120a2b', PI, null, 2.4); sg('HOTEL SAL', 'hotel', 0, 5, 14.6, 13, 4, '#ff2a7f', '#ffd21f', PI, null, 2.8);
-  for (const [, gs] of CH) { const m = new T.Mesh(mergeGeometries(gs), mat); m.geometry.computeBoundingSphere(); gs.forEach((g) => g.dispose()); m.updateMatrixWorld(); grp.add(m); }
-  return grp;
+  const solidM = []; for (const [, gs] of CH) { const m = new T.Mesh(mergeGeometries(gs), mat); m.geometry.computeBoundingSphere(); gs.forEach((g) => g.dispose()); m.updateMatrixWorld(); grp.add(m); solidM.push(m); }
+  L.prepass(solidM); return grp;
 }
