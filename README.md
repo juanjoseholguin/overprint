@@ -4,6 +4,8 @@ A 3D superhero adventure that looks like a printed comic. Every power is a way o
 
 **Play it:** https://overprint-game.vercel.app
 
+**Case study and trailer:** https://www.behance.net/gallery/260453947/Overprint-a-3D-comic-book-game
+
 ![The same fight in the four drawing styles](docs/styles.jpg)
 
 Puerto Tinta is a city that never dries. The Editor wants to erase everything that has a mistake in it, people included. You wear the suit that was printed wrong.
