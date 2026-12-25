@@ -29,6 +29,6 @@ export class FX {
     for (const m of this.rings) if (m.visible) { m.t += dt; const k = m.t / m.d; if (k >= 1) m.visible = false; m.scale.setScalar(Math.max(0.01, m.r * (1 - (1 - k) ** 3))); m.material.uniforms.al.value = 1 - k * k; }
     for (const m of this.discs) if (m.visible) { m.t += sdt; const k = Math.min(1, m.t / m.d); m.b.scale.setScalar(Math.max(0.01, k)); m.b.material.uniforms.al.value = 0.3 + 0.4 * k; if (k >= 1) m.visible = false; }
     for (const m of this.lines) if (m.visible) { m.t += sdt; const k = Math.min(1, m.t / m.d); m.material.uniforms.al.value = 0.2 + 0.6 * k; if (k >= 1) m.visible = false; }
-    for (const m of this.words) if (m.visible) { m.life -= dt; const k = 1 - m.life / 0.7, s = m.s * (k < 0.15 ? k / 0.15 * 1.25 : 1.1 - k * 0.1); m.scale.setScalar(s); m.position.y += dt * 0.5; m.quaternion.copy(cam.quaternion); if (m.life <= 0) m.visible = false; }
+    for (const m of this.words) if (m.visible) { m.life -= dt; const k = 1 - m.life / 0.7, s = m.s * (k < 0.15 ? k / 0.15 * 1.25 : 1.1 - k * 0.1); m.scale.setScalar(s * Math.max(0.05, Math.min(1, (m.position.distanceTo(cam.position) - 0.8) / 4.6))); m.position.y += dt * 0.5; m.quaternion.copy(cam.quaternion); if (m.life <= 0) m.visible = false; }
   }
 }
