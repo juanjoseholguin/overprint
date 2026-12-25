@@ -30,3 +30,6 @@ h1{font:400 clamp(58px,12.5vw,190px)/.82 var(--d);letter-spacing:-.03em}h1 span{
 @media(max-width:760px) and (orientation:portrait){#menu nav{margin-top:auto}#menu{padding-bottom:78px}#menu .sub{margin-bottom:0}#menu p{margin:18px 0}}
 @media(max-height:520px){.touch #goal{top:112px}.touch #combo{left:20px;right:auto;top:52%;text-align:left}}
 @media(max-width:760px) and (orientation:portrait){#menu{background:linear-gradient(rgba(18,10,43,.55),transparent 40%,transparent 62%,rgba(18,10,43,.88))}}
+
+.bub{position:absolute;left:0;top:0;will-change:transform;width:max-content;max-width:220px;margin:-14px 0 0 0;translate:-50% -100%;background:#fff;color:var(--k);border:3px solid var(--k);padding:7px 11px 8px;font-weight:700;font-size:14px;line-height:1.2;text-align:center;box-shadow:3px 3px 0 var(--m)}.bub:after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-4px;border:5px solid transparent;border-top:7px solid var(--k)}
+#hud.cine>:not(#radio){opacity:0!important}
