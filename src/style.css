@@ -24,3 +24,5 @@ h1{font:400 clamp(58px,12.5vw,190px)/.82 var(--d);letter-spacing:-.03em}h1 span{
 @media(max-height:520px){#radio{bottom:12px;top:auto;width:48vw;left:42%}#radio img{width:52px;height:52px}#radio p{font-size:14px;min-height:0}h1{font-size:24vh}#menu p{margin:12px 0}.sub{margin-top:8px}#menu small{bottom:10px}.touch #boss{top:12px;bottom:auto;transform:translateX(-50%)}#page{grid-auto-rows:minmax(230px,1fr)}.touch #goal{top:96px}}
 @keyframes bl{50%{opacity:.35}}@keyframes pop{0%{transform:scale(1.5)}}@keyframes hu{0%{opacity:.9}}@keyframes st{0%{transform:rotate(-20deg) scale(3);opacity:0}}@keyframes sp{to{transform:rotate(1turn)}}
 .calm *{animation:none!important}
+
+#credits h1{margin-bottom:.42em}

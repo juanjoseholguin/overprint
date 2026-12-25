@@ -72,7 +72,7 @@ export function charMat(L, name, id = 0.6) {
     fragmentShader: `layout(location=0) out vec4 A;layout(location=1) out vec4 BB;in vec3 p,wn,vn,vp,No;in vec4 T;uniform vec3 sun,tint;uniform float id,flash,warn,fade,ghost,v1,v2,time,tk;${NOISE}
 #define WHO ${name === 'carmen' ? 1 : name === 'lia' ? 2 : 0}
 void main(){vec3 k=vec3(1.);float em=0.,hh=0.,sp0=.12,ti=time;if(fade>0.&&N(p.xy*26.+p.z*19.)<fade*1.1)discard;
-if(ghost>0.){if(H(floor(gl_FragCoord.xy/3.))>ghost)discard;A=vec4(tint,.9);BB=vec4(normalize(vn).xy*.5+.5,.8,.5);return;}
+if(ghost>0.){if(fract(gl_FragCoord.y/7.)>ghost)discard;A=vec4(tint,.9);BB=vec4(normalize(vn).xy*.5+.5,.8,.5);return;}
 {${SKIN[KIND[name]]}}
 vec3 N0=normalize(wn),V=normalize(vn);vec3 dx=dFdx(vp),dy=dFdy(vp);float hx=dFdx(hh),hy=dFdy(hh);vec3 r1=cross(dy,V),r2=cross(V,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);float sc=smoothstep(14.,4.,-vp.z);V=normalize(abs(dt)*V-clamp(gr*sc,-abs(dt)*.75,abs(dt)*.75));N0=normalize((vec4(V,0.)*viewMatrix).xyz);
 float l=dot(N0,sun)*.5+.5;l=l*l*1.12;float fl=max(0.,dot(V,normalize(vec3(-.45,.55,.7))));l=max(l,fl*fl*.78+.05);float ao=smoothstep(-.9,.5,N0.y)*.28+.72;l*=ao;vec3 hv=normalize(normalize((viewMatrix*vec4(sun,0.)).xyz)+normalize(-vp));float sp=pow(max(dot(V,hv),0.),mix(18.,70.,sp0))*sp0;k+=sp*1.1;l+=sp*.6;
